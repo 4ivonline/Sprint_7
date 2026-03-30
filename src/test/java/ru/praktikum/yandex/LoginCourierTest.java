@@ -1,5 +1,6 @@
+package ru.praktikum.yandex;
+
 import io.qameta.allure.Step;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,22 +13,22 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
 
-public class LoginCourierTest {
+public class LoginCourierTest extends BaseTest {
 
     private Courier courier;
+    private BaseCourier baseCourier = new BaseCourier();
 
 
     @BeforeEach
     public void setUp() {
-        RestAssured.baseURI = "https://qa-scooter.praktikum-services.ru/";
 
         //Создание курьера
         courier = new Courier(
-                "courierXXXYYY",
+                "courierXXXYOO",
                 "1234",
                 "Ахилес");
 
-        createCourier(courier)
+        baseCourier.createCourier(courier)
                 .then().statusCode(201);
     }
 
@@ -37,10 +38,10 @@ public class LoginCourierTest {
         //Удалить созданного курьера по id
         if (courier != null && courier.getLogin() != null && courier.getPassword() != null) {
 
-            Integer id = getIDCourier(courier);
+            Integer id = baseCourier.getIdCourier(courier);
 
             if (id != null && id != 0) {
-                deleteCourier(id);
+                baseCourier.deleteCourier(id);
             }
         }
     }
@@ -51,7 +52,7 @@ public class LoginCourierTest {
 
        Login login = new Login(courier.getLogin(), courier.getPassword());
 
-        loginCourier(login)
+        baseCourier.loginCourier(login)
                 .then().statusCode(200)
                 .body("id", notNullValue());
     }
@@ -62,7 +63,7 @@ public class LoginCourierTest {
 
      Login login = new Login("notfoundcourie404", courier.getPassword());
 
-        loginCourier(login)
+        baseCourier.loginCourier(login)
                 .then().statusCode(404)
                 .body("message", equalTo("Учетная запись не найдена"));
     }
@@ -73,7 +74,7 @@ public class LoginCourierTest {
 
       Login login = new Login(courier.getLogin(), "xrycuvibno0pm!a");
 
-        loginCourier(login)
+        baseCourier.loginCourier(login)
                 .then().statusCode(404)
                 .body("message", equalTo("Учетная запись не найдена"));
     }
@@ -107,51 +108,9 @@ public class LoginCourierTest {
 
         Login login = new Login(useLogin, usePassword);
 
-        loginCourier(login)
+        baseCourier.loginCourier(login)
                 .then()
                 .statusCode(400)
                 .body("message", equalTo("Недостаточно данных для входа"));
-    }
-
-    @Step("Логин курьера в систему")
-    private Response loginCourier(Login login) {
-        return given()
-                .header("Content-type", "application/json")
-                .body(login)
-                .when()
-                .post("/api/v1/courier/login");
-    }
-
-    @Step("Получение ID курьера")
-    public Integer getIDCourier(Courier courier) {
-        Login login = new Login(courier.getLogin(), courier.getPassword());
-
-        return given()
-                .header("Content-type", "application/json")
-                .body(login)
-                .when()
-                .post("/api/v1/courier/login")
-                .then()
-                .extract()
-                .path("id");
-    }
-
-    @Step("Cоздание курьера")
-    private Response createCourier(Courier courier) {
-        return given()
-                .header("Content-type", "application/json")
-                .body(courier)
-                .when()
-                .post("/api/v1/courier");
-    }
-
-    @Step("Удаление курьера по ID")
-    public void deleteCourier(Integer id) {
-        given()
-                .header("Content-type", "application/json")
-                .when()
-                .delete("/api/v1/courier/" + id)
-                .then()
-                .statusCode(200);
     }
 }

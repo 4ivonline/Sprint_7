@@ -1,3 +1,5 @@
+package ru.praktikum.yandex;
+
 public class Order {
 
     private String firstName;
